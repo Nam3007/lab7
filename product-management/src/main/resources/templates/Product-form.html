@@ -90,7 +90,11 @@
             margin-top: 30px;
             display: flex;
             justify-content: center;
+        
         }
+        .error { border-color: red; }
+        .error-message { color: red; font-size: 12px; }
+
     </style>
 </head>
 <body>
@@ -107,7 +111,11 @@
                        id="productCode" 
                        th:field="*{productCode}" 
                        placeholder="Enter product code (e.g., P001)"
+                       th:errorsclass="error"
                        required />
+                 <span th:if="${#fields.hasErrors('productCode')}" 
+                         th:errors="*{productCode}" 
+                        class="error-message">Error</span>
             </div>
             
             <div class="form-group">
@@ -137,6 +145,7 @@
                        th:field="*{quantity}" 
                        min="0"
                        placeholder="0"
+
                        required />
             </div>
             

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .stat-card {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 15px 0;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .category-list {
+            list-style: none;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .category-count {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .low-stock-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .low-stock-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .low-stock-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .low-stock-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .quantity-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .recent-products-list {
+            list-style: none;
+        }
+
+        .recent-product-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #764ba2;
+        }
+
+        .product-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .product-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .price {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .wide-card {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .wide-card {
+                grid-column: span 1;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .stat-value {
+                font-size: 2.5em;
+            }
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Product Dashboard</h1>
+        
+        <div class="dashboard-grid">
+            <!-- Total Products Count -->
+            <div class="card stat-card">
+                <div class="stat-label">Total Products</div>
+                <div class="stat-value" th:text="${totalProducts}">0</div>
+            </div>
+
+            <!-- Total Inventory Value -->
+            <div class="card stat-card">
+                <div class="stat-label">Inventory Value</div>
+                <div class="stat-value" th:text="${totalValue}">$0.00</div>
+            </div>
+
+            <!-- Average Product Price -->
+            <div class="card stat-card">
+                <div class="stat-label">Average Price</div>
+                <div class="stat-value" th:text="'$' + ${#numbers.formatDecimal(averagePrice, 1, 2)}">$0.00</div>
+            </div>
+
+            <!-- Products by Category -->
+            <div class="card">
+                <h2 class="card-title">Products by Category</h2>
+                <ul class="category-list" th:if="${categoryStats != null and !categoryStats.isEmpty()}">
+                    <li class="category-item" th:each="stat : ${categoryStats}">
+                        <span class="category-name" th:text="${stat.key}">Category</span>
+                        <span class="category-count" th:text="${stat.value}">0</span>
+                    </li>
+                </ul>
+                <div class="empty-message" th:if="${categoryStats == null or categoryStats.isEmpty()}">
+                    No categories found
+                </div>
+            </div>
+
+            <!-- Low Stock Alerts -->
+            <div class="card wide-card">
+                <h2 class="card-title">⚠️ Low Stock Alerts (Quantity &lt; 10)</h2>
+                <table class="low-stock-table" th:if="${lowStockProducts != null and !lowStockProducts.isEmpty()}">
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="product : ${lowStockProducts}">
+                            <td th:text="${product.name}">Product Name</td>
+                            <td th:text="${product.category}">Category</td>
+                            <td th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</td>
+                            <td>
+                                <span class="quantity-badge" th:text="${product.quantity}">0</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="empty-message" th:if="${lowStockProducts == null or lowStockProducts.isEmpty()}">
+                    ✅ All products are well stocked!
+                </div>
+            </div>
+
+            <!-- Recent Products -->
+            <div class="card wide-card">
+                <h2 class="card-title">🆕 Recent Products (Last 5 Added)</h2>
+                <ul class="recent-products-list" th:if="${recentProducts != null and !recentProducts.isEmpty()}">
+                    <li class="recent-product-item" th:each="product : ${recentProducts}">
+                        <div class="product-name" th:text="${product.name}">Product Name</div>
+                        <div class="product-details">
+                            <span th:text="${product.category}">Category</span>
+                            <span class="price" th:text="'$' + ${#numbers.formatDecimal(product.price, 1, 2)}">$0.00</span>
+                            <span th:text="'Qty: ' + ${product.quantity}">Qty: 0</span>
+                        </div>
+                    </li>
+                </ul>
+                <div class="empty-message" th:if="${recentProducts == null or recentProducts.isEmpty()}">
+                    No recent products
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
